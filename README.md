@@ -1,3 +1,61 @@
+# Great Invitations
+
+This is a fork of MongooseIM shipping a fully functional, production ready port of ejabberd's `mod_invites`, an extension implementing a concept known as [Great Invitations](https://blog.prosody.im/great-invitations/).
+
+In short it lets you create URIs to ease onboarding of users for your platform.
+
+A guide on how to use this system from an enduser's perspective can be found at [https://joinjabber.org/tutorials/service/great_invitations/](https://joinjabber.org/tutorials/service/great_invitations/).
+
+To configure MongooseIM is very similar to ejabberd, the major difference being the different file format (i.e. TOML). Here's what a basic configuration would look like:
+
+```toml
+...
+[[listen.http]]
+  port = 5280
+  transport.num_acceptors = 10
+  transport.max_connections = 1024
+
+  [[listen.http.handlers.mod_invites_http]]
+    host = "_"
+    path = "/invites"
+
+...
+[modules.mod_invites]
+  backend = "rdbms"
+  access_create_account = "all"
+  landing_page = "http://{{host}}:5280/invites/{{invite.token}}";
+  site_name = "My MongooseIM Playground"
+```
+
+For an explanation of the various [configuration options](https://docs.ejabberd.im/admin/configuration/modules/#mod_invites) please be referred to ejabberd for the time being. The only difference being that `db_type` is `backend` instead on MongooseIM.
+
+There are API commands available to create and list invites:
+
+```shell
+mongooseimctl invites generateInvite --host <domain>
+```
+
+to generate an invite, or
+
+```shell
+mongooseimctl invites listInvites --host <domain>
+```
+
+A full list of API commands can be obtained like this
+
+```shell
+mongooseimctl invites
+```
+
+Ad-hoc commands are available too, just like under ejabberd.
+
+There's a [PR open](https://github.com/esl/MongooseIM/pull/4750), pending review, that hopefully will make this part of the official distribution, until then you're invited to give things a try with this fork here.
+
+If there are questions, problems or you need custom modifications don't hesitate to contact me, either by email at stefan@strigler.de or use the [issue tracker](https://github.com/sstrigler/MongooseIM/issues).
+
+This work was [kindly sponsored by NLnet](https://nlnet.nl/project/ejabberd-invites/) through their [NGI0 Commons Fund](https://nlnet.nl/commonsfund/). On this occasion a thousand times Thank You!
+
+
 # MongooseIM platform
 
 [![GitHub release](https://img.shields.io/github/release/esl/MongooseIM.svg)](https://github.com/esl/MongooseIM/releases)
